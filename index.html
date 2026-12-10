@@ -1,0 +1,925 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ғарыштық детектив</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=PT+Sans:wght@400;700&family=PT+Mono&display=swap">
+<style>
+:root {
+  --desk: #070c19;
+  --desk-2: #0e1628;
+  --desk-3: #17223a;
+  --line: #25324c;
+  --fg: #e7ecf5;
+  --muted: #8e9bb5;
+  --paper: #e3e8ef;
+  --paper-2: #d4dbe6;
+  --paper-line: #b1bccc;
+  --ink: #151c2a;
+  --ink-soft: #505c72;
+  --amber: #f2b53c;
+  --amber-ink: #231805;
+  --stamp: #c2412d;
+  --ok: #6fc2a0;
+  --bad: #e0705a;
+  --sky: #7cc2ff;
+  --f-display: "Oswald", "Arial Narrow", Impact, sans-serif;
+  --f-body: "PT Sans", "Segoe UI", Roboto, sans-serif;
+  --f-mono: "PT Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { background: var(--desk); }
+body {
+  margin: 0; color: var(--fg); font: 16px/1.5 var(--f-body); min-height: 100vh;
+  background:
+    radial-gradient(1200px 520px at 78% -180px, rgba(70,140,230,.20), transparent 70%),
+    radial-gradient(800px 500px at -10% 60%, rgba(120,90,200,.07), transparent 70%),
+    var(--desk);
+  background-attachment: fixed;
+}
+body::after { content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .75;
+  background-image:
+    radial-gradient(1px 1px at 23px 41px, #fff 99%, transparent),
+    radial-gradient(1px 1px at 141px 113px, #c9dcff 99%, transparent),
+    radial-gradient(1.5px 1.5px at 87px 187px, #fff 99%, transparent),
+    radial-gradient(1px 1px at 211px 29px, #9fb6dd 99%, transparent),
+    radial-gradient(1px 1px at 301px 251px, #fff 99%, transparent),
+    radial-gradient(1.5px 1.5px at 377px 97px, #ffe9bd 99%, transparent);
+  background-size: 240px 220px, 330px 270px, 410px 330px, 290px 360px, 470px 410px, 530px 450px; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--desk); }
+#app { position: relative; z-index: 1; overflow-x: clip; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+a { color: var(--amber); }
+
+/* ── Шапка ── */
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: rgba(7,12,25,.88); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; gap: 12px; padding-block: 10px; flex-wrap: wrap; }
+.logo { font-family: var(--f-display); font-weight: 700; font-size: 26px; letter-spacing: .02em; line-height: 1; background: none; border: 0; padding: 0; text-transform: uppercase; text-align: left; margin-right: auto; }
+.logo b { color: var(--amber); font-weight: 700; }
+.logo small { display: block; font: 12px/1.2 var(--f-mono); color: var(--muted); letter-spacing: .04em; text-transform: none; margin-top: 4px; }
+.key-toggle { padding: 7px 12px; font-size: 13px; }
+.key-toggle::before { content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 7px; vertical-align: -1px; border-radius: 2px; background: conic-gradient(#235233 0 25%, #c6ab72 0 50%, #132a49 0 75%, #8c9699 0); }
+.lang { display: flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.lang button { background: none; border: 0; padding: 8px 10px; font: 700 13px/1 var(--f-display); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.lang button.on { background: var(--amber); color: var(--amber-ink); }
+.agent { display: flex; align-items: center; gap: 14px; background: none; border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px 6px 6px; text-align: left; }
+.agent:hover { border-color: var(--amber); }
+.badge { width: 38px; height: 38px; border-radius: 50%; background: var(--amber); color: var(--amber-ink); display: grid; place-items: center; font-family: var(--f-display); font-size: 18px; font-weight: 700; box-shadow: 0 0 0 3px rgba(242,181,60,.18); }
+.agent .nm { font-weight: 700; font-size: 14px; line-height: 1.2; }
+.agent .rk { font: 12px/1.3 var(--f-mono); color: var(--amber); }
+.meter { width: 120px; }
+.meter .bar { display: block; height: 6px; border-radius: 3px; background: var(--desk-3); overflow: hidden; }
+.meter .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--sky), var(--amber)); transition: width .5s; }
+.meter .val { display: block; font: 12px var(--f-mono); color: var(--muted); margin-top: 3px; font-variant-numeric: tabular-nums; }
+
+/* ── Доска ── */
+.hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: 28px; padding-block: 40px 12px; align-items: start; }
+.hero { position: relative; isolation: isolate; }
+.hero::before { content: ""; position: absolute; z-index: -1; right: -200px; top: -440px; width: 760px; height: 760px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 38% 62%, #10264a 0, #0a1630 55%, #070c19 72%);
+  box-shadow: inset 26px -30px 50px -30px rgba(124,194,255,.75), inset 6px -8px 10px -6px rgba(190,230,255,.6), -20px 30px 90px -10px rgba(70,140,230,.28); }
+.hero::after { content: ""; position: absolute; z-index: -1; right: 360px; top: 250px; width: 8px; height: 8px; border-radius: 50%; background: #dfeaff; box-shadow: 0 0 12px 3px rgba(124,194,255,.6); pointer-events: none; }
+.hero h1 { font-family: var(--f-display); font-weight: 700; text-transform: uppercase; font-size: clamp(38px, 6vw, 64px); line-height: .95; margin: 0 0 14px; letter-spacing: .01em; text-wrap: balance; }
+.hero h1 b { color: var(--amber); }
+.hero p { color: var(--muted); max-width: 52ch; margin: 0 0 16px; }
+.protocol { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; counter-reset: s; }
+.protocol li { counter-increment: s; font: 13px var(--f-mono); border: 1px solid var(--line); background: rgba(14,22,40,.7); padding: 4px 10px 4px 6px; border-radius: 4px; color: var(--fg); }
+.protocol li::before { content: counter(s); display: inline-block; width: 18px; height: 18px; line-height: 18px; text-align: center; margin-right: 6px; border-radius: 3px; background: var(--desk-3); color: var(--amber); font-size: 11px; }
+
+.memo { background: var(--paper); color: var(--ink); border-radius: 3px; padding: 20px 22px 18px; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,.45); transform: rotate(.6deg); }
+.memo::before { content: ""; position: absolute; top: -10px; left: 50%; width: 70px; height: 20px; margin-left: -35px; background: rgba(242,181,60,.55); transform: rotate(-3deg); }
+.memo::after { content: ""; position: absolute; top: 14px; right: 18px; width: 30px; height: 30px; border-radius: 50%; border: 1.5px dashed var(--paper-line); opacity: .8; }
+.memo .from { font: 12px var(--f-mono); color: var(--ink-soft); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px; display: flex; justify-content: space-between; gap: 8px; padding-right: 40px; }
+.memo p { margin: 0 0 12px; font-size: 16px; color: var(--ink); }
+.memo .sign { font-family: var(--f-display); font-weight: 600; font-size: 15px; text-transform: uppercase; letter-spacing: .06em; }
+.namebox { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.namebox input { flex: 1 1 180px; min-width: 0; font: 16px var(--f-mono); background: #f7f9fc; color: var(--ink); border: 1px solid var(--paper-line); border-radius: 4px; padding: 9px 12px; }
+.btn { border: 0; border-radius: 4px; padding: 10px 18px; font-weight: 700; font-family: var(--f-display); text-transform: uppercase; letter-spacing: .06em; font-size: 15px; background: var(--amber); color: var(--amber-ink); }
+.btn:hover { filter: brightness(1.08); }
+.btn.ghost { background: transparent; color: var(--fg); border: 1px solid var(--line); }
+.btn.ghost:hover { border-color: var(--amber); color: var(--amber); }
+.btn.dark { background: var(--ink); color: var(--paper); }
+.btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+
+.section { padding-block: 26px 6px; }
+.sec-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 22px; }
+.sec-head .roman { font-family: var(--f-display); font-size: 40px; line-height: 1; color: var(--amber); font-weight: 700; }
+.sec-head h2 { font-family: var(--f-display); text-transform: uppercase; font-size: 24px; margin: 0; letter-spacing: .03em; font-weight: 600; }
+.sec-head .sub { color: var(--muted); font-size: 14px; }
+.sec-head .prog { margin-left: auto; font: 13px var(--f-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 22px 14px; }
+
+.folder { position: relative; text-align: left; border: 0; background: var(--paper-2); color: var(--ink); border-radius: 0 6px 6px 6px; padding: 12px 12px 12px; min-height: 212px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 6px 16px rgba(0,0,0,.4); transition: transform .15s, box-shadow .15s; }
+.folder::before { content: attr(data-no); position: absolute; top: -16px; left: 0; height: 17px; padding: 0 10px; background: var(--paper-2); border-radius: 5px 5px 0 0; font: 11px/17px var(--f-mono); color: var(--ink-soft); }
+.folder:hover { transform: translateY(-3px); box-shadow: 0 14px 26px rgba(0,0,0,.5), 0 0 0 1px rgba(124,194,255,.25); }
+.mission-thumb { position: relative; display: block; height: 86px; margin: 0 0 6px; background-size: cover; background-position: center; border: 3px solid #f7f9fc; box-shadow: 0 1px 3px rgba(0,0,0,.3); transform: rotate(-1.2deg); }
+.folder:nth-child(even) .mission-thumb { transform: rotate(1deg); }
+.mission-thumb::after { content: ""; position: absolute; top: -9px; left: 50%; width: 44px; height: 14px; margin-left: -22px; background: rgba(242,181,60,.5); transform: rotate(2deg); }
+.folder .t { font-family: var(--f-display); font-weight: 600; font-size: 18px; line-height: 1.15; text-transform: uppercase; letter-spacing: .01em; }
+.folder .pl { font-size: 13px; color: var(--ink-soft); }
+.folder .st { margin-top: auto; font: 12px var(--f-mono); color: var(--ink-soft); display: flex; justify-content: space-between; gap: 6px; }
+.folder.final { background: linear-gradient(135deg, #f6c454, #e3a12e 45%, #f2bd4d 70%, #d8962a); grid-column: span 2; }
+.folder.final::before { background: #f2b53c; color: var(--amber-ink); content: attr(data-no) " · " attr(data-final); }
+.folder.final .mission-thumb { height: 86px; }
+.folder.final .pl, .folder.final .st { color: #4a370d; }
+.folder.wip .st b { color: #2a5f9e; }
+.stamp { position: absolute; z-index: 1; right: 10px; bottom: 34px; transform: rotate(-12deg); border: 2px solid var(--stamp); color: var(--stamp); font: 700 12px/1 var(--f-display); letter-spacing: .12em; padding: 4px 6px; border-radius: 3px; text-transform: uppercase; opacity: .92; background: rgba(227,232,239,.6); }
+.foot { padding-block: 40px 48px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); margin-top: 40px; display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: end; }
+.foot b { color: var(--fg); }
+
+/* ── Дело ── */
+.case { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 26px; padding-block: 24px 60px; align-items: start; }
+.back { background: none; border: 0; color: var(--muted); font: 14px var(--f-mono); padding: 0; margin-bottom: 14px; }
+.back:hover { color: var(--amber); }
+.side { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 84px); display: grid; gap: 16px; }
+.side [data-key] { margin-top: 10px; padding: 6px 12px; font-size: 13px; }
+.case-no { font: 13px var(--f-mono); color: var(--amber); letter-spacing: .06em; text-transform: uppercase; }
+.case h1 { font-family: var(--f-display); font-weight: 700; text-transform: uppercase; font-size: 34px; line-height: 1.02; margin: 4px 0 4px; text-wrap: balance; }
+.case .placeline { color: var(--muted); font-size: 14px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.steps li { display: flex; align-items: center; gap: 10px; font: 14px var(--f-mono); color: var(--muted); padding: 6px 8px; border-radius: 4px; }
+.steps li i { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; font-style: normal; font-size: 11px; flex: none; }
+.steps li.now { background: var(--desk-2); color: var(--fg); }
+.steps li.now i { border-color: var(--amber); color: var(--amber); }
+.steps li.done { color: var(--fg); }
+.steps li.done i { background: var(--ok); border-color: var(--ok); color: var(--desk); }
+.steps li[data-go] { cursor: pointer; }
+.steps li[data-go]:hover, .steps li[data-go]:focus-visible { background: var(--desk-2); }
+.steps li.now.done i { background: var(--ok); border-color: var(--amber); color: var(--desk); }
+.steps li .p { margin-left: auto; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.chief { background: rgba(14,22,40,.85); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; }
+.chief .who { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.chief .ava { width: 34px; height: 34px; border-radius: 50%; background: var(--desk-3); border: 1px solid var(--amber); display: grid; place-items: center; font-family: var(--f-display); color: var(--amber); font-size: 15px; }
+.chief .who b { font-family: var(--f-display); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; font-size: 14px; }
+.chief .who span span { font: 11px var(--f-mono); color: var(--muted); display: block; }
+.chief p { margin: 0; font-size: 15px; }
+.chief .hint { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); color: var(--amber); font-size: 15px; }
+.safe { background: rgba(14,22,40,.85); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; }
+.safe .lbl { font: 12px var(--f-mono); color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px; }
+.digits { display: flex; gap: 6px; }
+.digits span { width: 40px; height: 50px; display: grid; place-items: center; background: var(--desk); border: 1px solid var(--line); border-radius: 4px; font: 26px var(--f-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.digits span.on { color: var(--amber); border-color: var(--amber); }
+
+.sheet { background: var(--paper); color: var(--ink); border-radius: 4px; padding: 26px 28px 24px; box-shadow: 0 14px 40px rgba(0,0,0,.5); position: relative; min-width: 0; }
+.sheet-top { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font: 12px var(--f-mono); color: var(--ink-soft); text-transform: uppercase; letter-spacing: .08em; border-bottom: 1px solid var(--paper-line); padding-bottom: 10px; margin-bottom: 16px; }
+.sheet h3 { font-size: 20px; line-height: 1.35; margin: 0 0 14px; font-weight: 700; text-wrap: pretty; }
+.sheet .sheet-key { margin: 0 0 14px; padding: 6px 12px; font-size: 13px; color: var(--ink); border-color: var(--paper-line); }
+.sheet .sheet-key:hover { border-color: var(--ink); color: var(--ink); }
+.sheet .btn.ghost { color: var(--ink); border-color: var(--paper-line); }
+.sheet .btn.ghost:hover { border-color: var(--ink); color: var(--ink); }
+.ev { margin: 0 0 18px; border-radius: 4px; overflow: hidden; border: 1px solid #1a2540; }
+.ev .evt { font: 12px var(--f-mono); background: #1a2540; color: #b8c6dd; padding: 6px 12px; display: flex; justify-content: space-between; gap: 8px; }
+.ev .evt em { font-style: normal; color: var(--amber); }
+.ev pre { margin: 0; padding: 14px 16px; background: #0c1324; color: #d7e2ef; font: 14px/1.55 var(--f-mono); overflow-x: auto; white-space: pre; }
+.ev.code pre .kw { color: #f2b53c; } .ev.code pre .str { color: #9fd3a8; } .ev.code pre .num { color: #e9a07e; }
+.ev.mail pre, .ev.note pre, .ev.doc pre { white-space: pre-wrap; background: #f7f9fc; color: var(--ink); }
+.ev.mail, .ev.note, .ev.doc { border-color: var(--paper-line); }
+.ev.mail .evt, .ev.note .evt, .ev.doc .evt { background: var(--paper-2); color: var(--ink-soft); }
+.ev .tbl { overflow-x: auto; background: #f7f9fc; }
+.ev table { border-collapse: collapse; width: 100%; font: 14px var(--f-mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+.ev td, .ev th { border: 1px solid #cdd5e1; padding: 6px 10px; text-align: left; white-space: nowrap; }
+.ev th { background: var(--paper-2); font-weight: 400; color: var(--ink-soft); }
+.image-zoom { position: relative; display: block; width: 100%; padding: 0; border: 0; background: #0c1324; }
+.image-zoom img { display: block; width: 100%; height: auto; max-height: 400px; object-fit: contain; }
+.image-zoom span { position: absolute; bottom: 10px; right: 10px; font: 11px var(--f-mono); padding: 5px 9px; background: rgba(12,19,36,.88); border: 1px solid #3a4a6a; color: #d7e2ef; border-radius: 4px; }
+.image-zoom::before, .image-zoom::after { content: ""; position: absolute; z-index: 1; width: 18px; height: 18px; border: 2px solid rgba(255,255,255,.75); pointer-events: none; }
+.image-zoom::before { top: 10px; left: 10px; border-right: 0; border-bottom: 0; }
+.image-zoom::after { top: 10px; right: 10px; border-left: 0; border-bottom: 0; }
+.ev figcaption { font: 11px var(--f-mono); color: #9fb0cc; background: #1a2540; padding: 7px 12px; }
+.earth-link { display: block; background: #1a2540; padding: 0 12px 10px; font: 12px var(--f-mono); }
+.comparison { position: relative; aspect-ratio: 16 / 9; background: #0c1324; overflow: hidden; }
+.comparison img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.comparison .before-layer { clip-path: inset(0 calc(100% - var(--split)) 0 0); }
+.compare-line { position: absolute; z-index: 2; top: 0; bottom: 0; left: var(--split); width: 2px; margin-left: -1px; background: var(--amber); pointer-events: none; }
+.compare-line::after { content: ""; position: absolute; top: 50%; left: 50%; width: 34px; height: 34px; transform: translate(-50%, -50%); border-radius: 50%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23231805' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 7l-5 5 5 5M15 7l5 5-5 5'/%3E%3C/svg%3E") center / 20px no-repeat, var(--amber); box-shadow: 0 2px 10px rgba(0,0,0,.45); }
+.label-a, .label-b { position: absolute; z-index: 2; top: 10px; padding: 3px 8px; border-radius: 3px; background: rgba(12,19,36,.85); color: #e1ebf8; font: 11px var(--f-mono); }
+.label-a { left: 10px; } .label-b { right: 10px; }
+.compare-controls { background: #1a2540; color: #c9d6ea; padding: 10px 12px 12px; }
+.compare-controls label { display: block; font: 12px var(--f-mono); }
+.compare-controls input { display: block; width: 100%; accent-color: var(--amber); margin: 8px 0 10px; }
+.compare-controls > div { display: flex; gap: 6px; flex-wrap: wrap; }
+.sheet .compare-controls .btn.ghost { color: #d7e2ef; border-color: #3a4a6a; font-size: 12px; padding: 6px 10px; }
+.sheet .compare-controls .btn.ghost:hover { color: var(--amber); border-color: var(--amber); }
+
+.opts { display: grid; gap: 8px; }
+.opt { text-align: left; background: #f7f9fc; border: 1px solid var(--paper-line); border-radius: 4px; padding: 11px 14px; color: var(--ink); display: flex; gap: 12px; align-items: flex-start; font-size: 16px; }
+.opt:hover:not(:disabled) { border-color: var(--ink); }
+.opt .mk { flex: none; width: 22px; height: 22px; border: 1.5px solid var(--ink-soft); border-radius: 50%; display: grid; place-items: center; font: 12px var(--f-mono); margin-top: 1px; }
+.opts.multi .opt .mk { border-radius: 4px; }
+.opt.sel { border-color: var(--ink); background: #e9eef6; }
+.opt.sel .mk { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.opt.right { border-color: #2f8a63; background: #dcefe5; }
+.opt.right .mk { background: #2f8a63; border-color: #2f8a63; color: #fff; }
+.opt.wrong { border-color: var(--stamp); background: #f6dcd6; }
+.opt:disabled { cursor: default; }
+.opt .tx { min-width: 0; overflow-wrap: anywhere; }
+.inp { display: flex; gap: 8px; flex-wrap: wrap; }
+.inp input { flex: 1 1 220px; min-width: 0; font: 17px var(--f-mono); padding: 11px 14px; border: 1px solid var(--paper-line); background: #f7f9fc; color: var(--ink); border-radius: 4px; }
+.order-pool, .order-line { display: flex; flex-wrap: wrap; gap: 8px; min-height: 48px; padding: 8px; border-radius: 4px; }
+.order-pool { border: 1px dashed var(--paper-line); }
+.order-line { background: #f7f9fc; border: 1px solid var(--paper-line); margin-bottom: 10px; counter-reset: o; }
+.order-line:empty::before { content: attr(data-empty); color: var(--ink-soft); font-size: 14px; align-self: center; padding-left: 6px; }
+.chip { border: 1px solid var(--ink-soft); background: var(--paper-2); color: var(--ink); border-radius: 4px; padding: 7px 12px; font-size: 15px; }
+.order-line .chip { counter-increment: o; background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.order-line .chip::before { content: counter(o) ". "; font-family: var(--f-mono); color: var(--amber); }
+.order-line.right .chip { background: #2f8a63; border-color: #2f8a63; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 18px; }
+.actions .worth { margin-left: auto; font: 13px var(--f-mono); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.verdict { margin-top: 16px; border-left: 4px solid; padding: 10px 14px; border-radius: 0 4px 4px 0; font-size: 15px; }
+.verdict.ok { border-color: #2f8a63; background: #dcefe5; }
+.verdict.no { border-color: var(--stamp); background: #f6dcd6; }
+.verdict b { display: block; font-family: var(--f-display); text-transform: uppercase; letter-spacing: .05em; font-weight: 600; margin-bottom: 2px; }
+
+.report { text-align: left; }
+.report .big-stamp { display: inline-block; border: 4px solid var(--stamp); color: var(--stamp); font: 700 34px/1 var(--f-display); letter-spacing: .14em; padding: 8px 16px; transform: rotate(-6deg); text-transform: uppercase; margin: 8px 0 18px; animation: stamp .5s cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes stamp { from { transform: rotate(-6deg) scale(2.2); opacity: 0; } to { transform: rotate(-6deg) scale(1); opacity: 1; } }
+.reflection { display: grid; gap: 8px; margin: 16px 0 10px; font-family: var(--f-display); text-transform: uppercase; letter-spacing: .05em; font-weight: 600; font-size: 15px; }
+.reflection textarea { min-height: 100px; padding: 12px; border: 1px solid var(--paper-line); border-radius: 4px; background: #f7f9fc; color: var(--ink); font: 16px/1.5 var(--f-body); text-transform: none; letter-spacing: 0; resize: vertical; }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 18px 0 16px; font-size: 15px; }
+.kv dt { font: 13px var(--f-mono); color: var(--ink-soft); text-transform: uppercase; letter-spacing: .05em; padding-top: 2px; }
+.kv dd { margin: 0; }
+.reveal { background: var(--ink); color: var(--paper); padding: 14px 16px; border-radius: 4px; font-size: 15px; margin: 16px 0; }
+.reveal b { color: var(--amber); font-family: var(--f-display); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; display: block; margin-bottom: 4px; }
+
+/* ── Досье ── */
+.dossier { padding-block: 28px 60px; display: grid; gap: 22px; }
+.dossier h1 { font-family: var(--f-display); text-transform: uppercase; font-size: 40px; margin: 0; line-height: 1; }
+.dossier h2 { font-family: var(--f-display); text-transform: uppercase; font-size: 22px; letter-spacing: .03em; font-weight: 600; margin: 0 0 8px; }
+.ladder { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.ladder div { border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px; background: rgba(14,22,40,.6); }
+.ladder div b { display: block; font-family: var(--f-display); text-transform: uppercase; font-weight: 600; font-size: 15px; letter-spacing: .03em; }
+.ladder div span { font: 12px var(--f-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.ladder div.cur { border-color: var(--amber); background: rgba(242,181,60,.08); }
+.ladder div.cur b { color: var(--amber); }
+.secstats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.secstats > div { background: rgba(14,22,40,.85); border: 1px solid var(--line); border-radius: 6px; padding: 14px; }
+.secstats .r { font-family: var(--f-display); color: var(--amber); font-size: 24px; line-height: 1; }
+.secstats .n { font-weight: 700; margin: 4px 0 8px; }
+.secstats .v { font: 13px var(--f-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.secstats .aw { margin-top: 8px; font-size: 13px; }
+.secstats .aw.got { color: var(--amber); }
+.cert { position: relative; background: var(--paper); color: var(--ink); border-radius: 4px; padding: 34px 32px; border: 10px double var(--paper-line); text-align: center; overflow: hidden; }
+.cert::before { content: ""; position: absolute; left: 50%; top: 50%; width: 520px; height: 180px; margin: -90px 0 0 -260px; border: 1.5px dashed rgba(80,92,114,.25); border-radius: 50%; transform: rotate(-12deg); pointer-events: none; }
+.cert .h { font-family: var(--f-display); text-transform: uppercase; letter-spacing: .2em; font-size: 14px; color: var(--ink-soft); }
+.cert .nm { font-family: var(--f-display); font-size: clamp(30px, 5vw, 46px); text-transform: uppercase; margin: 10px 0 6px; line-height: 1.05; }
+.cert .rk { font-family: var(--f-display); color: var(--stamp); text-transform: uppercase; font-size: 22px; letter-spacing: .08em; }
+.cert p { max-width: 54ch; margin: 12px auto 0; position: relative; }
+.cert .meta { font: 13px var(--f-mono); color: var(--ink-soft); margin-top: 16px; }
+#printCert { justify-self: start; }
+.assessment > p { color: var(--muted); font-size: 14px; margin: 0 0 12px; max-width: 72ch; }
+.descriptor-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.descriptor-grid > div { background: rgba(14,22,40,.85); border: 1px solid var(--line); border-radius: 6px; padding: 14px; }
+.descriptor-grid span { font: 12px var(--f-mono); color: var(--amber); }
+.descriptor-grid h3 { font-family: var(--f-display); text-transform: uppercase; letter-spacing: .03em; font-weight: 600; font-size: 16px; margin: 4px 0 6px; }
+.descriptor-grid b { font: 22px var(--f-mono); font-variant-numeric: tabular-nums; }
+.descriptor-grid progress { display: block; width: 100%; height: 6px; margin-top: 10px; border: 0; border-radius: 3px; background: var(--desk-3); appearance: none; -webkit-appearance: none; overflow: hidden; }
+.descriptor-grid progress::-webkit-progress-bar { background: var(--desk-3); }
+.descriptor-grid progress::-webkit-progress-value { background: var(--amber); }
+.descriptor-grid progress::-moz-progress-bar { background: var(--amber); }
+#rename input { background: var(--desk-2) !important; color: var(--fg) !important; border-color: var(--line) !important; }
+.creator { background: rgba(14,22,40,.85); border: 1px solid var(--line); border-radius: 6px; padding: 22px 24px; }
+.creator form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; margin-top: 12px; }
+.creator label { display: grid; gap: 6px; font: 12px var(--f-mono); color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.creator input, .creator textarea { width: 100%; min-width: 0; padding: 9px 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--desk); color: var(--fg); font: 15px var(--f-body); text-transform: none; letter-spacing: 0; }
+.creator input:focus, .creator textarea:focus { outline: none; border-color: var(--amber); }
+.creator textarea { min-height: 90px; resize: vertical; }
+.creator .actions, .creator label:has(textarea), #photoPreview, #creatorError { grid-column: 1 / -1; }
+#photoPreview img { max-height: 180px; max-width: 100%; border: 3px solid #f7f9fc; }
+#creatorError { margin: 0; color: var(--bad); font-size: 14px; }
+#creatorError:empty { display: none; }
+.source-list { border-top: 1px solid var(--line); padding-top: 18px; }
+.source-list a { display: inline-block; margin: 0 20px 10px 0; font: 13px var(--f-mono); }
+.danger { color: var(--muted); font-size: 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.print-only { display: none; }
+
+/* ── Окна ── */
+.evidence-dialog { max-width: min(760px, 94vw); max-height: 90vh; padding: 22px 24px; border: 1px solid var(--line); border-radius: 6px; background: var(--desk-2); color: var(--fg); box-shadow: 0 30px 90px rgba(0,0,0,.7); }
+.evidence-dialog::backdrop { background: rgba(3,6,14,.78); backdrop-filter: blur(4px); }
+.evidence-dialog.wide { max-width: 96vw; padding: 14px; }
+.evidence-dialog h2 { font-family: var(--f-display); text-transform: uppercase; letter-spacing: .03em; font-size: 26px; margin: -4px 0 8px; }
+.evidence-dialog > p { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
+.dialog-bar { position: sticky; top: 0; z-index: 1; display: flex; justify-content: flex-end; }
+.dialog-bar .btn { padding: 6px 12px; font-size: 13px; background: var(--desk-2); }
+.color-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.color-table td { padding: 9px 8px 9px 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.color-table td:first-child { width: 52%; }
+.color-table td:last-child { color: var(--muted); }
+.color-table i { display: inline-block; width: 26px; height: 18px; margin-right: 12px; border-radius: 3px; vertical-align: middle; box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+.zoom-scroll { overflow: auto; max-height: 78vh; }
+.zoom-scroll img { display: block; width: 1200px; min-width: 900px; max-width: none; }
+
+@media (prefers-reduced-motion: reduce) { .report .big-stamp { animation: none; } .folder, .meter .bar i { transition: none; } }
+
+@media (max-width: 860px) {
+  .hero { grid-template-columns: 1fr; padding-top: 24px; }
+  .hero::before { right: -420px; top: -300px; opacity: .7; }
+  .hero::after { display: none; }
+  .memo { transform: none; }
+  .case { grid-template-columns: 1fr; }
+  .side { position: static; }
+  .steps { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+  .secstats, .descriptor-grid { grid-template-columns: 1fr 1fr; }
+  .ladder { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 560px) {
+  .meter, .key-toggle { display: none; }
+  .agent > span:nth-child(2) { display: none; }
+  .agent { padding: 5px; }
+  .top .wrap { flex-wrap: nowrap; gap: 10px; }
+  .logo { font-size: 20px; }
+  .logo small { display: none; }
+  .sheet { padding: 20px 16px; }
+  .grid { grid-template-columns: 1fr 1fr; gap: 20px 10px; }
+  .folder { min-height: 190px; padding: 10px; }
+  .mission-thumb { height: 64px; }
+  .folder .t { font-size: 15px; }
+  .folder .pl { font-size: 12px; }
+  .folder .st { font-size: 11px; flex-wrap: wrap; }
+  .folder.final { grid-column: span 2; }
+  .sec-head .sub { display: none; }
+  .sec-head { gap: 10px; }
+  .sec-head .roman { font-size: 30px; }
+  .sec-head h2 { flex: 1 1 200px; font-size: 20px; }
+  .foot { grid-template-columns: 1fr; }
+  .case h1 { font-size: 28px; }
+  .creator form { grid-template-columns: 1fr; }
+  .color-table td { font-size: 13px; }
+}
+
+@media print {
+  body { background: #fff !important; color: #000 !important; }
+  body::before, body::after, .top, .hero, .side, .foot, .actions, .danger, .lang, .ladder, .secstats, .source-list, .creator, .assessment, .back, .dossier > form, .dossier > button, .btn { display: none !important; }
+  .wrap { max-width: none; padding: 0; }
+  .case, .dossier { display: block; padding: 0; }
+  .sheet, .cert { box-shadow: none; color: #000; background: #fff; border: 1px solid #777; padding: 15px; }
+  .cert::before { display: none; }
+  .printing-worksheet #app .wrap > * { display: none !important; }
+  .printing-worksheet #app .wrap > .dossier { display: block !important; }
+  .printing-worksheet .dossier > * { display: none !important; }
+  .printing-worksheet #worksheet { display: block !important; color: #000; }
+  .print-only img { max-width: 100%; max-height: 260px; }
+  .writing-line { height: 65px; border-bottom: 1px solid #888; }
+  .print-only details { display: none; }
+  .ev { break-inside: avoid; }
+}
+</style>
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <button class="logo" id="home" type="button"><span id="brand"></span><small id="bureau"></small></button>
+    <button class="btn ghost key-toggle" type="button" id="colorKey"></button>
+    <div class="lang" id="lang" role="group"><button type="button" data-l="ru">Рус</button><button type="button" data-l="kk">Қаз</button></div>
+    <button class="agent" id="agentBtn" type="button" aria-label="Досье">
+      <span class="badge" id="agentInit">?</span>
+      <span><span class="nm" id="agentName"></span><br><span class="rk" id="agentRank"></span></span>
+      <span class="meter"><span class="bar"><i id="agentBar" style="width:0"></i></span><span class="val" id="agentPts">0 / 110</span></span>
+    </button>
+  </div>
+</header>
+<main id="app"></main>
+
+<script src="data.js"></script>
+<script src="kk1.js"></script>
+<script src="kk2.js"></script>
+<script src="kk3.js"></script>
+<script src="kk4.js"></script>
+<script>
+(() => {
+const KEY = 'spacedetective.v1';
+const LKEY = 'spacedetective.lang';
+const UI = {
+ru: {
+  steps: ['Увидел', 'Предположил', 'Доказал', 'Закрытие дела'], bureau: 'Бюро цифровых расследований', dossierAria: 'Открыть досье агента',
+  noName: 'Агент без имени',
+  greet: (name, solved, next) => `${name}, раскрыто ${solved} ${plural(solved, 'дело', 'дела', 'дел')} из 11. ${next ? `Следующее по плану — дело №${next.n} «${next.title}».` : 'Все дела раскрыты. Жду тебя на пресс-конференции.'}`,
+  openBtn: n => `Открыть дело №${n}`, getCert: 'Получить сертификат',
+
+  namePh: 'Имя и фамилия', nameAria: 'Имя агента', issue: 'Выдать паспорт',
+
+
+  memoFrom: 'Записка от Шефа', sign: '— Шеф Бюро', solvedOf: (d, n) => `${d} / ${n} раскрыто`,
+
+  dossier: 'Досье агента', stSolved: 'раскрыто', stWip: 'в работе', stNew: 'новое', upTo: m => `до ${m} б.`, stamp: 'Раскрыто',
+  chiefOk: 'Верно. Фиксируй в протоколе и иди дальше.', chiefGo: 'Продолжаем. Внимательно смотри на улику.',
+  question: 'Вопрос ', station: 'Станция ', module: 'Модуль ', crash: 'Авария ', safe: 'Код сейфа', allCases: '← Все дела',
+  caseNo: (n, r) => `Дело № ${n} · Раздел ${r}`, ava: 'Ш', chief: 'Шеф Бюро', chiefSt: ['отчёт принят', 'брифинг', 'на связи'], evTag: 'улика',
+  kinds: { c: 'Выбери один ответ', m: 'Отметь все верные', i: 'Впиши ответ', o: 'Расставь по порядку' }, letters: 'АБВГДЕЖЗ',
+  ansPh: 'ответ', ansAria: 'Ответ', check: 'Проверить',
+  right: e => `Верно · +${e} ${plural(e, 'балл', 'балла', 'баллов')}`, wrongT: 'Не сходится', taskOf: (i, n) => `Задание ${i} из ${n}`,
+  lvl: ['Стажёр', 'Следователь', 'Эксперт'], closeCase: 'Закрыть дело', nextStep: 'Следующий шаг →', askChief: 'Спросить Шефа (−1)',
+  stake: (l, p) => `на кону: ${l} из ${p}`,
+  wrongM: 'Набор улик неполный или лишний. Проверь каждый пункт отдельно.', wrongO: 'Порядок нарушен. Убери карточку нажатием и поставь заново.',
+  wrong2: 'Снова мимо. Нажми «Спросить Шефа» — подсказка поможет.', wrong1: 'Проверь улику ещё раз.',
+  step5: 'Шаг 5 · Отчёт', safeOpen: 'Сейф открыт', kvAgent: 'Агент', kvPts: 'Баллы', ptsOf: (a, b) => `<b>${a}</b> из ${b}`, kvProd: 'Продукт', kvRank: 'Звание',
+  nextCase: (n, t) => `Дело №${n}: ${t} →`, redo: 'Пройти заново',
+  certH: 'Сертификат Бюро цифровых расследований', passH: 'Паспорт космического исследователя',
+  certDone: (p, t) => `Успешно провёл(а) 11 географических расследований курса «Космический детектив» и набрал(а) ${p} из ${t} баллов рейтинга Бюро.`,
+  certWip: (d, p, t) => `Раскрыто ${d} из 11 дел. Баллы рейтинга: ${p} из ${t}. Сертификат откроется после финального дела.`,
+  noms: 'Номинации:', ptsShort: 'б.', casesShort: (d, n) => `${d}/${n} дел`, saveName: 'Сохранить имя',
+  newPupil: 'Новый ученик за этим компьютером?', reset: 'Сбросить прогресс', wipeQ: 'Стереть все баллы и имя на этом устройстве?', yes: 'Да, стереть', no: 'Отмена',
+  orderEmpty: 'Нажимай на карточки ниже по порядку', prevQ: '← Прошлый вопрос', backTo: 'Вернуться к заданию →', review: 'повтор', toReport: 'К отчёту →', agent: 'Агент', langAria: 'Язык сайта',
+},
+kk: {
+  steps: ['Көрдім', 'Болжадым', 'Дәлелдедім', 'Істі жабу'], bureau: 'Цифрлық тергеу бюросы', dossierAria: 'Агент досьесін ашу',
+  noName: 'Аты жоқ агент',
+  greet: (name, solved, next) => `${name}, ашылған істер: ${solved} / 11. ${next ? `Жоспар бойынша келесі — №${next.n} іс: «${next.title}».` : 'Барлық іс ашылды. Сені баспасөз мәслихатында күтемін.'}`,
+  openBtn: n => `№${n} істі ашу`, getCert: 'Сертификат алу',
+
+  namePh: 'Аты-жөнің', nameAria: 'Агенттің аты', issue: 'Паспорт беру',
+
+
+  memoFrom: 'Бастықтың жазбасы', sign: '— Бюро бастығы', solvedOf: (d, n) => `${d} / ${n} ашылды`,
+
+  dossier: 'Агент досьесі', stSolved: 'ашылды', stWip: 'жұмыста', stNew: 'жаңа', upTo: m => `${m} ұп. дейін`, stamp: 'Ашылды',
+  chiefOk: 'Дұрыс. Хаттамаға жаз да, әрі қарай жүр.', chiefGo: 'Жалғастырамыз. Айғаққа мұқият қара.',
+  question: 'Сұрақ ', station: 'Бекет ', module: 'Модуль ', crash: 'Апат ', safe: 'Сейф коды', allCases: '← Барлық іс',
+  caseNo: (n, r) => `№ ${n} іс · ${r} бөлім`, ava: 'Б', chief: 'Бюро бастығы', chiefSt: ['есеп қабылданды', 'брифинг', 'байланыста'], evTag: 'айғақ',
+  kinds: { c: 'Бір жауапты таңда', m: 'Барлық дұрысын белгіле', i: 'Жауабын жаз', o: 'Ретімен қой' }, letters: 'АӘБВГҒДЕ',
+  ansPh: 'жауап', ansAria: 'Жауап', check: 'Тексеру',
+  right: e => `Дұрыс · +${e} ұпай`, wrongT: 'Сәйкес келмейді', taskOf: (i, n) => `Тапсырма ${i} / ${n}`,
+  lvl: ['Тағылымдамашы', 'Тергеуші', 'Сарапшы'], closeCase: 'Істі жабу', nextStep: 'Келесі қадам →', askChief: 'Бастықтан сұрау (−1)',
+  stake: (l, p) => `ұтыс: ${l} / ${p}`,
+  wrongM: 'Айғақтар жиыны толық емес немесе артығы бар. Әр тармақты жеке тексер.', wrongO: 'Реті бұзылған. Карточканы басып алып таста да, қайта қой.',
+  wrong2: 'Тағы қате. «Бастықтан сұрау» батырмасын бас — кеңес көмектеседі.', wrong1: 'Айғақты тағы бір рет тексер.',
+  step5: '5-қадам · Есеп', safeOpen: 'Сейф ашылды', kvAgent: 'Агент', kvPts: 'Ұпай', ptsOf: (a, b) => `<b>${a}</b> / ${b}`, kvProd: 'Өнім', kvRank: 'Атақ',
+  nextCase: (n, t) => `№${n} іс: ${t} →`, redo: 'Қайта өту',
+  certH: 'Цифрлық тергеу бюросының сертификаты', passH: 'Ғарыш зерттеушісі паспорты',
+  certDone: (p, t) => `«Космический детектив» курсының 11 географиялық тергеуін сәтті жүргізіп, Бюро рейтингі бойынша ${t} ұпайдың ${p} ұпайын жинады.`,
+  certWip: (d, p, t) => `11 істің ішінен ашылғаны: ${d}. Рейтинг ұпайы: ${p} / ${t}. Сертификат соңғы істен кейін ашылады.`,
+  noms: 'Номинациялар:', ptsShort: 'ұп.', casesShort: (d, n) => `${d}/${n} іс`, saveName: 'Атын сақтау',
+  newPupil: 'Бұл компьютерде жаңа оқушы ма?', reset: 'Прогресті өшіру', wipeQ: 'Осы құрылғыдағы барлық ұпай мен есімді өшіру керек пе?', yes: 'Иә, өшіру', no: 'Болдырмау',
+  orderEmpty: 'Төмендегі карточкаларды ретімен бас', prevQ: '← Алдыңғы сұрақ', backTo: 'Тапсырмаға оралу →', review: 'қайталау', toReport: 'Есепке өту →', agent: 'Агент', langAria: 'Сайт тілі',
+},
+};
+Object.assign(UI.ru,{"brand": "КОСМИЧЕСКИЙ <b>ДЕТЕКТИВ</b>", "bureau": "Центр наблюдения Земли · Тараз / 2026", "heroH": "Земля хранит<br><b>улики.</b><br>Начни с орбиты.", "heroP": "11 географических миссий по Казахстану. Наблюдай поверхность Земли, выдвигай версии и доказывай их картами, снимками и данными. Для 7–9 классов, с фокусом на 8 класс.", "greetNew": "Добро пожаловать в центр наблюдения Земли. Впиши имя исследователя и приступай к первой миссии. Четыре шага превратят догадку в обоснованный вывод.", "foot": "«Космический детектив: развитие географического мышления учащихся через спутниковые снимки» · «Фестиваль педагогических идей», Тараз, 2026.<br>Автор: __________________ · Школа: __________________<br>Прогресс хранится в этом браузере. Локальные иллюстрации — условные учебные схемы, не спутниковые измерения.", "memoFrom": "Сообщение центра управления", "sign": "— Руководитель миссии", "chief": "Центр управления", "chiefSt": ["отчёт принят", "миссия открыта", "на связи"], "certH": "Сертификат космического исследователя", "passH": "Паспорт космического исследователя", "key": "Цветовой ключ", "finalLabel": "финальная миссия", "step5": "Шаг 4 · Отчёт", "scheme": "Учебная схема · не спутниковый снимок", "blind": "Объект без подписи", "zoom": "Увеличить изображение", "close": "Закрыть", "earth": "Исследовать в Google Earth", "before": "До", "after": "После", "blend": "Сравнить", "slider": "Граница сравнения", "reflection": "Сегодня я заметил(а) …, предположил(а) …, доказал(а) с помощью …", "reflectionTitle": "Рефлексия исследователя", "descriptorTitle": "Навыки исследования", "descriptors": ["Наблюдение", "Предположение", "Доказательство", "Вывод"], "descriptorHelp": "Зачтённые задания / задания этапа. Баллы уменьшаются после ошибок и подсказок; дескриптор отмечает выполненный этап.", "own": "Создать своё дело", "ownTitle": "Название дела", "coords": "Координаты: широта, долгота", "photo": "Локальная фотография (до 5 МБ)", "clue": "Подсказка", "answer": "Правильный ответ и объяснение", "export": "Экспорт JSON", "print": "Печать рабочего листа", "worksheet": "Лист расследования", "source": "Источники и инструменты", "saveReflection": "Сохранить рефлексию", "saved": "Сохранено", "invalid": "Укажи координаты в диапазонах −90…90, −180…180 или выбери изображение.", "fileError": "Выбери изображение размером до 5 МБ.", "author": "Автор", "school": "Школа", "telemetry": "УЧЕБНАЯ ОРБИТА / KAZAKHSTAN", "orbit": "Наблюдать. Проверять. Объяснять.", "natural": "Естественные цвета: признак зависит от сезона, глубины, взвеси и освещения. Цвет не заменяет проверку по карте и данным."});
+Object.assign(UI.kk,{"brand": "ҒАРЫШТЫҚ <b>ДЕТЕКТИВ</b>", "bureau": "Жерді бақылау орталығы · Тараз / 2026", "heroH": "Жердегі<br><b>іздерді</b><br>ғарыштан ізде.", "heroP": "Қазақстан бойынша 11 географиялық миссия. Жер бетін бақыла, болжам жаса, оны карта, сурет және дерек арқылы дәлелде. 7–9 сыныптарға, негізгі назар — 8 сынып.", "greetNew": "Жерді бақылау орталығына қош келдің. Зерттеуші атыңды жазып, алғашқы миссияны баста. Төрт қадам жорамалды негізді қорытындыға айналдырады.", "foot": "«Ғарыштық детектив: спутниктік суреттер арқылы оқушылардың географиялық ойлауын дамыту» · «Педагогикалық идеялар фестивалі», Тараз, 2026.<br>Автор: __________________ · Мектеп: __________________<br>Прогресс осы браузерде сақталады. Жергілікті иллюстрациялар — шартты оқу сызбалары, спутниктік өлшем емес.", "memoFrom": "Басқару орталығының хабарламасы", "sign": "— Миссия жетекшісі", "chief": "Басқару орталығы", "chiefSt": ["есеп қабылданды", "миссия ашылды", "байланыста"], "certH": "Ғарыш зерттеушісінің сертификаты", "passH": "Ғарыш зерттеушісінің паспорты", "key": "Түс кілті", "finalLabel": "қорытынды миссия", "step5": "4-қадам · Есеп", "scheme": "Оқу сызбасы · спутниктік сурет емес", "blind": "Атаусыз нысан", "zoom": "Суретті үлкейту", "close": "Жабу", "earth": "Google Earth арқылы зерттеу", "before": "Дейін", "after": "Кейін", "blend": "Салыстыру", "slider": "Салыстыру шекарасы", "reflection": "Бүгін мен … байқадым, … деп болжадым, … арқылы дәлелдедім", "reflectionTitle": "Зерттеуші рефлексиясы", "descriptorTitle": "Зерттеу дағдылары", "descriptors": ["Бақылау", "Болжау", "Дәлелдеу", "Қорытынды"], "descriptorHelp": "Орындалған тапсырма / кезең тапсырмалары. Қате мен кеңес ұпайды азайтады; дескриптор орындалған кезеңді белгілейді.", "own": "Өз ісіңді құрастыр", "ownTitle": "Іс атауы", "coords": "Координаттар: ендік, бойлық", "photo": "Жергілікті фотосурет (5 МБ дейін)", "clue": "Кеңес", "answer": "Дұрыс жауап пен түсіндірме", "export": "JSON экспорттау", "print": "Тергеу парағын басып шығару", "worksheet": "Тергеу парағы", "source": "Дереккөздер мен құралдар", "saveReflection": "Рефлексияны сақтау", "saved": "Сақталды", "invalid": "−90…90, −180…180 аралығындағы координаттарды жаз немесе сурет таңда.", "fileError": "5 МБ дейінгі суретті таңда.", "author": "Автор", "school": "Мектеп", "telemetry": "ОҚУ ОРБИТАСЫ / QAZAQSTAN", "orbit": "Бақыла. Тексер. Түсіндір.", "natural": "Табиғи түстер: белгі маусымға, тереңдікке, қалқыма шөгіндіге және жарыққа тәуелді. Түс карта мен деректі тексеруді алмастырмайды."});
+Object.assign(UI.kk,{brand:'<b>Ғарыштық</b> детектив',bureau:'Жерді бақылау орталығы · Тараз',heroH:'<b>11</b> ғарыштық<br>тергеу'});
+Object.assign(UI.ru,{brand:'<b>Космический</b> детектив',bureau:'Центр наблюдения Земли · Тараз',heroH:'<b>11</b> космических<br>расследований'});
+UI.ru.printCert='Печать сертификата'; UI.kk.printCert='Сертификатты басып шығару';
+UI.ru.certDone=(p,t)=>`Завершены 11 географических расследований. Результат: ${p} / ${t}.`;
+UI.kk.certDone=(p,t)=>`11 географиялық тергеу аяқталды. Нәтиже: ${p} / ${t}.`;
+
+let LANG = 'kk', T = UI.kk, SECTIONS, CASES, RANKS, STEPS;
+function setLang(l) {
+  LANG = DATA[l] ? l : 'kk'; T = UI[LANG];
+  ({ SECTIONS, CASES, RANKS } = DATA[LANG]); STEPS = T.steps;
+  document.documentElement.lang = LANG;
+  try { localStorage.setItem(LKEY, LANG); } catch (e) {}
+}
+try { setLang(localStorage.getItem(LKEY) === 'ru' ? 'ru' : 'kk'); } catch (e) { setLang('kk'); }
+const TOTAL = CASES.reduce((a, c) => a + c.max, 0);
+let S = load();
+let view = { case: null, i: 0, sel: [], order: [], tries: 0, hintShown: false, solved: false };
+let stash = null;
+const frontier = c => { const st = cs(c.n); return st.done ? c.tasks.length : Math.min(st.got.length, c.tasks.length); };
+// Переход к заданию k: пройденные открываются для просмотра (баллы не меняются), текущее — с сохранёнными попытками.
+function jump(c, k) {
+  const fr = frontier(c);
+  if (view.case === c && view.i === fr && fr < c.tasks.length) stash = view;
+  if (k >= fr) {
+    view = stash && stash.case === c && stash.i === fr ? stash : { case: c, i: fr, sel: [], order: [], tries: 0, hintShown: false, solved: false };
+    stash = null;
+  } else {
+    const t = c.tasks[k];
+    view = { case: c, i: k, review: true, solved: true, earned: cs(c.n).got[k] || 0, tries: 0, hintShown: false,
+      sel: t.k === 'c' ? [t.a] : t.k === 'm' ? [...t.a] : [], order: t.k === 'o' ? t.o.map((_, x) => x) : [],
+      pool: t.k === 'o' ? [] : undefined, typed: t.k === 'i' ? String(t.a[0]) : '' };
+  }
+  renderCase();
+  $('#sheet').scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
+
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.cases) return s; } catch (e) {}
+  return { name: '', cases: {} };
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+const cs = n => S.cases[n] || (S.cases[n] = { got: [], done: false });
+const score = () => Object.values(S.cases).reduce((a, c) => a + c.got.reduce((x, y) => x + (y || 0), 0), 0);
+const caseScore = n => (S.cases[n]?.got || []).reduce((x, y) => x + (y || 0), 0);
+const rank = p => RANKS.filter(r => p >= r.min).pop();
+const plural = (n, a, b, c) => { n = Math.abs(n) % 100; const d = n % 10; if (n > 10 && n < 20) return c; if (d > 1 && d < 5) return b; if (d === 1) return a; return c; };
+const norm = s => String(s).toLowerCase().replace(/ё/g, 'е').replace(/["«»']/g, '').replace(/\s+/g, ' ').trim().replace(/[.!]+$/, '');
+
+function header() {
+  const p = score(), r = rank(p);
+  $('#brand').innerHTML = T.brand; document.title = T.brand.replace(/<[^>]+>/g,''); $('#colorKey').textContent = T.key;
+  $('#agentName').textContent = S.name || T.noName;
+  $('#bureau').textContent = T.bureau; $('#home').title=T.foot.replace(/<[^>]+>/g,' ');
+  $('#agentBtn').setAttribute('aria-label', T.dossierAria);
+  $('#lang').setAttribute('aria-label', T.langAria);
+  document.querySelectorAll('#lang button').forEach(b => { const on = b.dataset.l === LANG; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  $('#agentInit').textContent = (S.name || '?').trim().charAt(0).toUpperCase() || '?';
+  $('#agentRank').textContent = r.name;
+  $('#agentPts').textContent = `${p} / ${TOTAL}`;
+  $('#agentBar').style.width = (p / TOTAL * 100).toFixed(1) + '%';
+}
+
+/* ── Доска дел ── */
+function board() {
+  const solved = CASES.filter(c => S.cases[c.n]?.done).length;
+  const next = CASES.find(c => !S.cases[c.n]?.done);
+  const greet = S.name
+    ? `<p>${esc(T.greet(S.name, solved, next))}</p>
+       <div class="namebox">${next ? `<button class="btn dark" data-open="${next.n}" type="button">${T.openBtn(next.n)}</button>` : `<button class="btn dark" id="toDossier" type="button">${T.getCert}</button>`}</div>`
+    : `<p>${T.greetNew}</p>
+       <form class="namebox" id="nameForm"><input id="nameIn" maxlength="40" placeholder="${T.namePh}" autocomplete="off" aria-label="${T.nameAria}"><button class="btn dark" type="submit">${T.issue}</button></form>`;
+
+  $('#app').innerHTML = `
+  <div class="wrap">
+    <section class="hero">
+      <div>
+        <h1>${T.heroH}</h1>
+        <p>${T.heroP}</p>
+        <ol class="protocol">${STEPS.map(s => `<li>${s}</li>`).join('')}</ol>
+      </div>
+      <div class="memo">
+        <div class="from"><span>${T.memoFrom}</span><span>${new Date().toLocaleDateString(LANG === 'kk' ? 'kk-KZ' : 'ru-RU')}</span></div>
+        ${greet}
+        <div class="sign">${T.sign}</div>
+      </div>
+    </section>
+    ${SECTIONS.map(sec => {
+      const list = CASES.filter(c => c.sec === sec.id);
+      const done = list.filter(c => S.cases[c.n]?.done).length;
+      return `<section class="section">
+        <div class="sec-head"><span class="roman">${sec.roman}</span><h2>${sec.name}</h2><span class="sub">${sec.sub}</span><span class="prog">${T.solvedOf(done, list.length)}</span></div>
+        <div class="grid">${list.map(folder).join('')}</div>
+      </section>`;
+    }).join('')}
+    <footer class="foot">
+      <div>${T.foot}</div>
+      <button class="btn ghost" id="toDossier2" type="button">${T.dossier}</button>
+    </footer>
+  </div>`;
+  const f = $('#nameForm');
+  if (f) f.addEventListener('submit', e => { e.preventDefault(); const v = $('#nameIn').value.trim(); if (!v) return $('#nameIn').focus(); S.name = v; save(); header(); board(); });
+  $('#app').querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => go('case-' + b.dataset.open)));
+  [$('#toDossier'), $('#toDossier2')].forEach(b => b && b.addEventListener('click', () => go('dossier')));
+}
+function folder(c) {
+  const st = S.cases[c.n], sc = caseScore(c.n);
+  const status = st?.done ? `<span>${T.stSolved}</span><b>${sc}/${c.max}</b>` : st?.got?.length ? `<b>${T.stWip}</b><span>${sc}/${c.max}</span>` : `<span>${T.stNew}</span><span>${T.upTo(c.max)}</span>`;
+  return `<button type="button" class="folder${c.final ? ' final' : ''}${st && !st.done && st.got.length ? ' wip' : ''}" data-open="${c.n}" data-final="${T.finalLabel}" data-no="№ ${String(c.n).padStart(2, '0')}">
+    <span class="mission-thumb" style="background-image:url(assets/cases/${String(c.n).padStart(2,'0')}-a.svg)"></span>${st?.done ? `<span class="stamp">${T.stamp}</span>` : ''}
+    <span class="t">${esc(c.title)}</span>${c.place !== c.title ? `<span class="pl">${esc(c.place)}</span>` : ''}
+    <span class="st">${status}</span></button>`;
+}
+
+/* ── Дело ── */
+function openCase(n) {
+  const c = CASES.find(x => x.n === n);
+  if (!c) return go('');
+  const st = cs(n);
+  stash = null;
+  view = { case: c, i: st.done ? c.tasks.length : Math.min(st.got.length, c.tasks.length), sel: [], order: [], tries: 0, hintShown: false, solved: false };
+  renderCase();
+  window.scrollTo(0, 0);
+}
+function stepState(c,i) {
+ const fr=frontier(c);
+ return STEPS.map((s,k)=>{ const indices=c.tasks.map((t,j)=>t.step===k?j:-1).filter(j=>j>=0); const target=indices[0]; const done=indices.every(j=>j<fr); const now=c.tasks[i]?.step===k; return `<li class="${done?'done':''} ${now?'now':''}" ${target<=fr&&target!==i?`data-go="${target}" tabindex="0" role="button"`:''}><i>${done?'✓':k+1}</i>${s}<span class="p">${indices.filter(j=>j<fr).length}/${indices.length}</span></li>`; }).join('');
+}
+function renderCase() {
+  const c = view.case, st = cs(c.n), i = view.i;
+  const finished = i >= c.tasks.length, fr = frontier(c);
+  const chiefText = finished ? c.d : i === 0 ? c.b : (view.solved ? T.chiefOk : T.chiefGo);
+  const steps = `<ul class="steps">${stepState(c,i)}</ul>`;
+  const safe = c.safe ? `<div class="safe"><div class="lbl">${T.safe}</div><div class="digits">${[...c.safe].map((d, k) => `<span class="${k < fr ? 'on' : ''}">${k < fr ? d : '•'}</span>`).join('')}</div></div>` : '';
+
+  $('#app').innerHTML = `
+  <div class="wrap">
+    <div class="case">
+      <aside class="side">
+        <div>
+          <button class="back" type="button" id="backBtn">${T.allCases}</button>
+          <div class="case-no">${T.caseNo(String(c.n).padStart(2, '0'), SECTIONS[c.sec - 1].roman)}</div>
+          <h1>${esc(c.title)}</h1>
+          <div class="placeline">${esc(c.place)}</div><button class="btn ghost" type="button" data-key>${T.key}</button>
+        </div>
+        ${steps}
+        ${safe}
+        <div class="chief" aria-live="polite">
+          <div class="who"><span class="ava">${T.ava}</span><span><b>${T.chief}</b><span>${T.chiefSt[finished ? 0 : i === 0 ? 1 : 2]}</span></span></div>
+          <p>${esc(chiefText)}</p>
+          ${view.hintShown && !finished ? `<div class="hint">${esc(c.tasks[i].h)}</div>` : ''}
+        </div>
+      </aside>
+      <section class="sheet" id="sheet">${finished ? reportHTML(c) : taskHTML(c, i)}</section>
+    </div>
+  </div>`;
+  $('#backBtn').addEventListener('click', () => go(''));
+  $('#app').querySelectorAll('.steps [data-go]').forEach(li => {
+    const f = () => jump(c, +li.dataset.go);
+    li.addEventListener('click', f);
+    li.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } });
+  });
+  if (finished) { bindReport(c); bindEvidence(); } else bindTask(c, i);
+  $('#app').querySelectorAll('[data-key]').forEach(b=>b.addEventListener('click',showKey));
+}
+
+function evHTML(ev) {
+  if (!ev) return '';
+  if (ev.t === 'img' || ev.t === 'compare') return imageEvidence(ev);
+  if (ev.t === 'table') {
+    const [h, ...rows] = ev.x;
+    return `<div class="ev"><div class="evt"><span>${esc(ev.title)}</span><em>${T.evTag}</em></div><div class="tbl"><table><thead><tr>${h.map(x => `<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(x => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+  }
+  let body = esc(ev.x);
+  if (ev.t === 'code') body = ev.x.split(/("[^"\n]*"?|\b(?:if|else|for|while|in|print|input|int|range|import|and|or|len|sum|str)\b|\b\d+\b)/).map((s, k) => {
+    if (k % 2 === 0 || !s) return esc(s);
+    const cls = s[0] === '"' ? 'str' : /^\d/.test(s) ? 'num' : 'kw';
+    return `<span class="${cls}">${esc(s)}</span>`;
+  }).join('');
+  return `<div class="ev ${ev.t}"><div class="evt"><span>${esc(ev.title)}</span><em>${T.evTag}</em></div><pre>${body}</pre></div>`;
+}
+function taskHTML(c, i) {
+  const t = c.tasks[i], pts = c.pts[i];
+  const left = Math.max(0, pts - view.tries - (view.hintShown ? 1 : 0));
+  const kind = T.kinds[t.k];
+  let ui = '';
+  if (t.k === 'c' || t.k === 'm') {
+    ui = `<div class="opts${t.k === 'm' ? ' multi' : ''}" role="${t.k === 'c' ? 'radiogroup' : 'group'}">${t.o.map((o, k) => {
+      const sel = view.sel.includes(k);
+      let cls = sel ? ' sel' : '';
+      if (view.solved) cls = (t.k === 'c' ? k === t.a : t.a.includes(k)) ? ' right' : sel ? ' wrong' : '';
+      return `<button type="button" class="opt${cls}" data-k="${k}" ${view.solved ? 'disabled' : ''} aria-pressed="${sel}"><span class="mk">${t.k === 'm' ? (sel || cls === ' right' ? '✓' : '') : T.letters[k]}</span><span class="tx">${esc(o)}</span></button>`;
+    }).join('')}</div>`;
+  } else if (t.k === 'i') {
+    ui = `<form class="inp" id="inpForm"><input id="ans" autocomplete="off" spellcheck="false" placeholder="${esc(t.ph || T.ansPh)}" ${view.solved ? 'disabled' : ''} value="${esc(view.typed || '')}" aria-label="${T.ansAria}"><button class="btn dark" type="submit" ${view.solved ? 'disabled' : ''}>${T.check}</button></form>`;
+  } else if (t.k === 'o') {
+    if (!view.pool) view.pool = shuffle(t.o.map((_, k) => k));
+    ui = `<div class="order-line${view.solved ? ' right' : ''}" id="line" data-empty="${T.orderEmpty}">${view.order.map(k => `<button type="button" class="chip" data-out="${k}" ${view.solved ? 'disabled' : ''}>${esc(t.o[k])}</button>`).join('')}</div>
+          <div class="order-pool" id="pool">${view.pool.filter(k => !view.order.includes(k)).map(k => `<button type="button" class="chip" data-in="${k}">${esc(t.o[k])}</button>`).join('')}</div>`;
+  }
+  const verdict = view.solved
+    ? `<div class="verdict ok"><b>${T.right(view.earned)}</b>${esc(t.ex)}</div>`
+    : view.wrong ? `<div class="verdict no"><b>${T.wrongT}</b>${esc(view.wrong)}</div>` : '';
+  const isLast = i === c.tasks.length - 1;
+  return `
+    <div class="sheet-top"><span>${STEPS[t.step]} · ${T.taskOf(i + 1,c.tasks.length)} · ${view.review ? T.review : kind}</span><span>${T.lvl[pts === 1 ? 0 : pts === 2 && !c.final ? 1 : 2]}</span></div>
+    <h3>${esc(t.q)}</h3>
+    <button class="btn ghost sheet-key" type="button" data-key>${T.key}</button>${evHTML(t.ev)}${evHTML(t.extra)}
+    ${ui}
+    ${verdict}
+    <div class="actions">
+      ${view.solved
+        ? `<button class="btn dark" type="button" id="nextBtn">${view.review ? (i + 1 < frontier(c) ? T.nextStep : !isLast ? T.backTo : cs(c.n).done ? T.toReport : T.closeCase) : isLast ? T.closeCase : T.nextStep}</button>`
+        : `${t.k !== 'i' ? `<button class="btn dark" type="button" id="checkBtn" ${(t.k === 'o' ? view.order.length < t.o.length : !view.sel.length) ? 'disabled' : ''}>${T.check}</button>` : ''}
+           ${view.hintShown ? '' : `<button class="btn ghost" style="color:var(--ink);border-color:var(--paper-line)" type="button" id="hintBtn">${T.askChief}</button>`}`}
+      ${i > 0 ? `<button class="btn ghost" style="color:var(--ink);border-color:var(--paper-line)" type="button" id="prevBtn">${T.prevQ}</button>` : ''}
+      <span class="worth">${view.solved ? '' : T.stake(left, pts)}</span>
+    </div>`;
+}
+function shuffle(a) {
+  for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; }
+  if (a.every((v, k) => v === k) && a.length > 1) [a[0], a[1]] = [a[1], a[0]];
+  return a;
+}
+function bindTask(c, i) {
+  bindEvidence();
+  const t = c.tasks[i], sh = $('#sheet');
+  sh.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
+    const k = +b.dataset.k;
+    view.wrong = null;
+    if (t.k === 'c') view.sel = [k];
+    else view.sel = view.sel.includes(k) ? view.sel.filter(x => x !== k) : [...view.sel, k];
+    rerenderSheet(c, i);
+  }));
+  sh.querySelectorAll('[data-in]').forEach(b => b.addEventListener('click', () => { view.wrong = null; view.order.push(+b.dataset.in); rerenderSheet(c, i); }));
+  sh.querySelectorAll('[data-out]').forEach(b => b.addEventListener('click', () => { view.wrong = null; view.order = view.order.filter(x => x !== +b.dataset.out); rerenderSheet(c, i); }));
+  const f = $('#inpForm');
+  if (f) {
+    const inp = $('#ans');
+    inp.addEventListener('input', () => { view.typed = inp.value; });
+    f.addEventListener('submit', e => { e.preventDefault(); check(c, i, inp.value); });
+    if (!view.solved) inp.focus({ preventScroll: true });
+  }
+  $('#checkBtn')?.addEventListener('click', () => check(c, i));
+  $('#hintBtn')?.addEventListener('click', () => { view.hintShown = true; renderCase(); });
+  $('#nextBtn')?.addEventListener('click', () => {
+    if (i + 1 >= c.tasks.length && !cs(c.n).done) { cs(c.n).done = true; save(); header(); }
+    jump(c, i + 1);
+  });
+  $('#prevBtn')?.addEventListener('click', () => jump(c, i - 1));
+}
+function rerenderSheet(c, i) { $('#sheet').innerHTML = taskHTML(c, i); bindTask(c, i); $('[data-key]',$('#sheet'))?.addEventListener('click',showKey); }
+
+function check(c, i, typed) {
+  const t = c.tasks[i];
+  let ok = false;
+  if (t.k === 'c') ok = view.sel[0] === t.a;
+  else if (t.k === 'm') ok = view.sel.length === t.a.length && t.a.every(x => view.sel.includes(x));
+  else if (t.k === 'o') ok = view.order.every((v, k) => v === k);
+  else if (t.k === 'i') {
+    const raw = String(typed || '').trim();
+    if (!raw) return $('#ans').focus();
+    if (t.num) { const m = raw.replace(/\s/g, '').replace(',', '.').match(/^-?\d+(\.\d+)?$/); ok = !!m && t.a.some(a => Math.abs(parseFloat(m[0]) - a) < 1e-9); }
+    else if (t.path) { const v = norm(raw).replace(/\//g, '\\').replace(/\s*\\\s*/g, '\\'); ok = t.a.some(a => norm(a) === v); }
+    else { const v = norm(raw); ok = t.a.some(a => norm(a) === v); }
+  }
+  if (ok) {
+    const earned = Math.max(0, c.pts[i] - view.tries - (view.hintShown ? 1 : 0));
+    const st = cs(c.n);
+    st.got[i] = earned; if (i + 1 >= c.tasks.length) st.done = true; save(); header();
+    view.solved = true; view.earned = earned; view.wrong = null;
+    renderCase();
+  } else {
+    view.tries++;
+    view.wrong = t.k === 'm' ? T.wrongM
+      : t.k === 'o' ? T.wrongO
+      : view.tries >= 2 ? T.wrong2 : T.wrong1;
+    if (t.k === 'o') view.order = [];
+    if (view.tries >= 2 && !view.hintShown) { view.hintShown = true; renderCase(); }
+    else rerenderSheet(c, i);
+  }
+}
+
+function reportHTML(c) {
+  const sc = caseScore(c.n), next = CASES.find(x => x.n > c.n && !S.cases[x.n]?.done) || CASES.find(x => !S.cases[x.n]?.done);
+  return `<div class="report">
+    <div class="sheet-top"><span>${T.step5}</span><span>${new Date().toLocaleDateString(LANG === 'kk' ? 'kk-KZ' : 'ru-RU')}</span></div>
+    <div class="big-stamp">${T.stamp}</div><p>${esc(c.d)}</p>
+    <label class="reflection">${T.reflectionTitle}<textarea id="reflection" placeholder="${esc(T.reflection)}">${esc(cs(c.n).reflection || '')}</textarea></label><button class="btn dark" type="button" id="saveReflection">${T.saveReflection}</button>
+    ${c.reveal ? `<div class="reveal"><b>${T.safeOpen}</b>${esc(c.reveal)}</div>` : ''}
+    <dl class="kv">
+      <dt>${T.kvAgent}</dt><dd>${esc(S.name || T.noName)}</dd>
+      <dt>${T.kvPts}</dt><dd>${T.ptsOf(sc, c.max)}</dd>
+      <dt>${T.kvProd}</dt><dd>${esc(c.p)}</dd>
+      <dt>${T.kvRank}</dt><dd>${rank(score()).name} · ${score()} / ${TOTAL}</dd>
+    </dl>
+    <div class="actions">
+      ${c.final === 5 ? `<button class="btn dark" type="button" id="certBtn">${T.getCert}</button>` : next ? `<button class="btn dark" type="button" id="nextCase">${T.nextCase(next.n, esc(next.title))}</button>` : `<button class="btn dark" type="button" id="certBtn">${T.getCert}</button>`}
+      <button class="btn ghost" style="color:var(--ink);border-color:var(--paper-line)" type="button" id="prevBtn">${T.prevQ}</button>
+      <button class="btn ghost" style="color:var(--ink);border-color:var(--paper-line)" type="button" id="redo">${T.redo}</button>
+    </div>
+  </div>`;
+}
+function bindReport(c) {
+  $('#saveReflection').addEventListener('click',()=>{cs(c.n).reflection=$('#reflection').value;save();$('#saveReflection').textContent=T.saved;});
+  const next = CASES.find(x => x.n > c.n && !S.cases[x.n]?.done) || CASES.find(x => !S.cases[x.n]?.done);
+  $('#nextCase')?.addEventListener('click', () => go('case-' + next.n));
+  $('#certBtn')?.addEventListener('click', () => go('dossier'));
+  $('#prevBtn').addEventListener('click', () => jump(c, c.tasks.length - 1));
+  $('#redo').addEventListener('click', () => { S.cases[c.n] = { got: [], done: false }; save(); header(); openCase(c.n); });
+}
+
+/* ── Досье ── */
+function dossier() {
+  const p = score(), r = rank(p);
+  const allDone = CASES.every(c => S.cases[c.n]?.done);
+  const awards = SECTIONS.filter(s => CASES.filter(c => c.sec === s.id).every(c => S.cases[c.n]?.done)).map(s => s.award);
+  $('#app').innerHTML = `
+  <div class="wrap"><div class="dossier">
+    <div><button class="back" type="button" id="backBtn">${T.allCases}</button><h1>${T.dossier}</h1></div>
+    <div class="cert">
+      <div class="h">${allDone ? T.certH : T.passH}</div>
+      <div class="nm">${esc(S.name || T.noName)}</div>
+      <div class="rk">${r.name}</div>
+      <p>${allDone ? T.certDone(p, TOTAL) : T.certWip(CASES.filter(c => S.cases[c.n]?.done).length, p, TOTAL)}</p>
+      ${awards.length ? `<p><b>${T.noms}</b> ${awards.map(esc).join(', ')}</p>` : ''}
+      <div class="meta">${new Date().toLocaleDateString(LANG === 'kk' ? 'kk-KZ' : 'ru-RU')} · ${T.chief}</div>
+    </div>
+    ${descriptorHTML()}
+    <button class="btn" id="printCert" type="button">${T.printCert}</button>
+    <div class="ladder">${RANKS.map((x, k) => `<div class="${x === r ? 'cur' : ''}"><b>${x.name}</b><span>${x.min}–${(RANKS[k + 1]?.min ?? TOTAL + 1) - 1} ${T.ptsShort}</span></div>`).join('')}</div>
+    <div class="secstats">${SECTIONS.map(s => {
+      const list = CASES.filter(c => c.sec === s.id);
+      const got = list.reduce((a, c) => a + caseScore(c.n), 0), max = list.reduce((a, c) => a + c.max, 0);
+      const done = list.every(c => S.cases[c.n]?.done);
+      return `<div><div class="r">${s.roman}</div><div class="n">${s.name}</div><div class="v">${got} / ${max} ${T.ptsShort} · ${T.casesShort(list.filter(c => S.cases[c.n]?.done).length, list.length)}</div><div class="aw${done ? ' got' : ''}">${done ? '★ ' : ''}«${s.award}»</div></div>`;
+    }).join('')}</div>
+    <form class="namebox" id="rename" style="max-width:520px"><input id="nameIn2" maxlength="40" value="${esc(S.name)}" placeholder="${T.namePh}" aria-label="${T.nameAria}" style="background:var(--desk-2);color:var(--fg);border-color:var(--line)"><button class="btn" type="submit">${T.saveName}</button></form>
+    ${creatorHTML()}
+    <div class="danger" id="danger"><span>${T.newPupil}</span><button class="btn ghost" type="button" id="reset">${T.reset}</button></div>
+  </div></div>`;
+  $('#backBtn').addEventListener('click', () => go(''));
+  bindCreator(); $('#printCert').addEventListener('click',()=>window.print());
+  $('#rename').addEventListener('submit', e => { e.preventDefault(); S.name = $('#nameIn2').value.trim(); save(); header(); dossier(); });
+  $('#reset').addEventListener('click', () => {
+    $('#danger').innerHTML = `<span>${T.wipeQ}</span><button class="btn" type="button" id="yes">${T.yes}</button><button class="btn ghost" type="button" id="no">${T.no}</button>`;
+    $('#yes').addEventListener('click', () => { S = { name: '', cases: {} }; save(); header(); go(''); });
+    $('#no').addEventListener('click', dossier);
+  });
+}
+
+// Evidence controls never expose object labels or coordinates before proof.
+function safeURL(value) {
+  try { const u=new URL(value,location.href); return ['http:','https:'].includes(u.protocol)?u.href:''; } catch { return ''; }
+}
+function imageEvidence(ev) {
+ const hidden=ev.blind && (view.case?.tasks[view.i]?.step ?? 3)<2;
+ const title=hidden?T.blind:ev.title||ev.alt||T.evTag;
+ const link=!hidden && safeURL(ev.earthUrl);
+ const meta=`<figcaption>${T.scheme}${!hidden&&ev.coords?` · ${esc(ev.coords)}`:''}</figcaption>${link?`<a class="earth-link" target="_blank" rel="noopener noreferrer" href="${esc(link)}">↗ ${T.earth}</a>`:''}`;
+ if(ev.t==='img') return `<figure class="ev image-evidence"><div class="evt"><span>${esc(title)}</span><em>${T.evTag}</em></div><button class="image-zoom" type="button" data-zoom="${esc(ev.src)}" data-alt="${esc(title)}" aria-label="${T.zoom}"><img src="${esc(ev.src)}" alt="${esc(title)}"><span>＋ ${T.zoom}</span></button>${meta}</figure>`;
+ return `<figure class="ev compare-evidence"><div class="evt"><span>${esc(title)}</span><em>${T.evTag}</em></div><div class="comparison" style="--split:50%"><img src="${esc(ev.after)}" alt="${T.after}"><img class="before-layer" src="${esc(ev.before)}" alt="${T.before}"><div class="compare-line"></div><span class="label-a">${T.before}${hidden?'':` · ${esc(ev.labelA||'')}`}</span><span class="label-b">${T.after}${hidden?'':` · ${esc(ev.labelB||'')}`}</span></div><div class="compare-controls"><label>${T.slider}<input type="range" min="0" max="100" value="50" aria-label="${T.slider}"></label><div><button type="button" class="btn ghost" data-layer="100">${T.before}</button><button type="button" class="btn ghost" data-layer="50">${T.blend}</button><button type="button" class="btn ghost" data-layer="0">${T.after}</button><button type="button" class="btn ghost" data-zoom="${esc(ev.after)}" data-alt="${esc(title)}">＋ ${T.zoom}</button></div></div>${meta}</figure>`;
+}
+function modal(content,wide=false) {
+ document.querySelector('#evidenceDialog')?.remove();
+ const d=document.createElement('dialog'); d.id='evidenceDialog'; d.className=wide?'evidence-dialog wide':'evidence-dialog';
+ d.innerHTML=`<div class="dialog-bar"><button class="btn ghost" type="button" data-close>${T.close} ×</button></div>${content}`;
+ document.body.append(d);d.querySelector('[data-close]').onclick=()=>d.close();
+ d.addEventListener('click',e=>{if(e.target===d)d.close();});
+ d.addEventListener('close',()=>d.remove());d.showModal(); return d;
+}
+function bindEvidence() {
+ $('#app').querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>modal(`<div class="zoom-scroll"><img src="${esc(b.dataset.zoom)}" alt="${esc(b.dataset.alt)}"></div>`,true));
+ $('#app').querySelectorAll('.compare-evidence').forEach(f=>{
+  const input=f.querySelector('input[type=range]');
+  const update=v=>{input.value=v; f.querySelector('.comparison').style.setProperty('--split',v+'%');};
+  input.oninput=()=>update(input.value);
+  f.querySelectorAll('[data-layer]').forEach(b=>b.onclick=()=>update(b.dataset.layer));
+ });
+}
+const COLOR_KEY={
+ kk:[['#235233','Қою жасыл','Орман / тығыз өсімдік'],['#83aa57','Ашық жасыл, дұрыс пішінді алаңдар','Суармалы егістік'],['#c6ab72','Сарғыш / құба','Шөл / құрғақ дала'],['#f3f4ee','Ақ','Қар / мұз / тұзды алаң'],['#132a49','Қою көк / қара','Терең су'],['#6cb7b0','Ашық көгілдір / жасылдау','Таяз / лайлы су'],['#8c9699','Сұр тор','Қала / елді мекен'],['#c3c6b5','Түзу жіңішке сызықтар','Жол / темір жол / канал'],['#707775','Сұр шұңқыр, баспалдақ','Ашық карьер'],['#d7d6b8','Суды кескен түзу сызық','Бөгет / су қоймасы']],
+ ru:[['#235233','Тёмно-зелёный','Лес / густая растительность'],['#83aa57','Светло-зелёные правильные участки','Орошаемые поля'],['#c6ab72','Жёлтый / бурый','Пустыня / сухая степь'],['#f3f4ee','Белый','Снег / лёд / солончак'],['#132a49','Тёмно-синий / чёрный','Глубокая вода'],['#6cb7b0','Светло-голубой / зеленоватый','Мелкая / мутная вода'],['#8c9699','Серая сетка','Город / поселение'],['#c3c6b5','Тонкие прямые линии','Дорога / железная дорога / канал'],['#707775','Серая яма, ступени','Открытый карьер'],['#d7d6b8','Прямая линия через воду','Плотина / водохранилище']]
+};
+function showKey() {
+ modal(`<h2>${T.key}</h2><p>${T.natural}</p><table class="color-table"><tbody>${COLOR_KEY[LANG].map(([c,a,b])=>`<tr><td><i style="background:${c}"></i>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table>`);
+}
+function descriptorHTML() {
+ const stats=[0,1,2,3].map(step=>{
+  const indices=CASES.flatMap(c=>c.tasks.map((t,i)=>({c,t,i}))).filter(x=>x.t.step===step);
+  const done=indices.filter(({c,i})=>Object.hasOwn(S.cases[c.n]?.got||[],i)).length;
+  return `<div><span>0${step+1}</span><h3>${T.descriptors[step]}</h3><b>${done} / ${indices.length}</b><progress max="${indices.length}" value="${done}"></progress></div>`;
+ });
+ return `<section class="assessment"><h2>${T.descriptorTitle}</h2><p>${T.descriptorHelp}</p><div class="descriptor-grid">${stats.join('')}</div></section>`;
+}
+const SOURCES=[
+ ['NASA · Aral Sea','https://science.nasa.gov/earth/earth-observatory/world-of-change/aral-sea/'],
+ ['USGS · Kok-Aral Dam','https://eros.usgs.gov/earthshots/kok-aral-dam'],
+ ['NASA · Lake Balkhash','https://science.nasa.gov/earth/earth-observatory/lake-balkhash-91230/'],
+ ['KazEOSat-1 / 2 · Kazcosmos','https://www.gov.kz/org/kazcosmos/projects/details/18?lang=en'],
+ ['Google Earth Timelapse','https://earthengine.google.com/timelapse/'],
+ ['Copernicus Browser · Sentinel-2','https://browser.dataspace.copernicus.eu/']
+];
+function creatorHTML() {
+ return `<section class="creator"><h2>${T.own}</h2><form id="creatorForm"><label>${T.ownTitle}<input name="title" required maxlength="120"></label><label>${T.author}<input name="author" maxlength="120"></label><label>${T.school}<input name="school" maxlength="160"></label><label>${T.coords}<input name="coords" placeholder="42.90, 71.37"></label><label>${T.photo}<input name="photo" type="file" accept="image/png,image/jpeg,image/webp"></label><div id="photoPreview"></div>${[1,2,3].map(i=>`<label>${T.clue} ${i}<input name="clue${i}" required maxlength="300"></label>`).join('')}<label>${T.answer}<textarea name="answer" required maxlength="1500"></textarea></label><p id="creatorError" role="alert"></p><div class="actions"><button class="btn" type="submit">${T.export}</button><button class="btn ghost" id="printWorksheet" type="button">${T.print}</button></div></form></section><section class="source-list"><h2>${T.source}</h2>${SOURCES.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener noreferrer">↗ ${t}</a>`).join('')}</section><section id="worksheet" class="print-only"></section>`;
+}
+function bindCreator() {
+ const f=$('#creatorForm'); let photo='', pendingPhoto=null;
+ const draft=S.draft||{};
+ for(const [k,v] of Object.entries(draft)) if(f.elements[k]&&k!=='photo')f.elements[k].value=v;
+ const saveDraft=()=>{const d={};for(const k of ['title','author','school','coords','clue1','clue2','clue3','answer'])d[k]=f.elements[k].value;S.draft=d;save();};
+ f.addEventListener('input',saveDraft);
+ f.elements.photo.onchange=()=>{
+  photo='';$('#photoPreview').innerHTML='';$('#creatorError').textContent=''; const file=f.elements.photo.files[0]; if(!file)return;
+  if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>5*1024*1024){$('#creatorError').textContent=T.fileError;f.elements.photo.value='';return;}
+  pendingPhoto=new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>{photo=reader.result;$('#photoPreview').innerHTML=`<img src="${photo}" alt="${T.photo}">`;resolve();};reader.onerror=()=>{$('#creatorError').textContent=T.fileError;resolve();};reader.readAsDataURL(file);});
+ };
+ const getCard=async()=>{
+  if(!f.reportValidity())return null; if(pendingPhoto)await pendingPhoto;
+  const coords=f.elements.coords.value.trim();
+  const m=coords.match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
+  const valid=m&&Math.abs(+m[1])<=90&&Math.abs(+m[2])<=180;
+  if((coords&&!valid)||(!coords&&!photo)){$('#creatorError').textContent=T.invalid;return null;}
+  $('#creatorError').textContent=''; saveDraft();
+  return {schema:'spacedetective.case.v1',language:LANG,title:f.elements.title.value,author:f.elements.author.value,school:f.elements.school.value,coords:valid?[+m[1],+m[2]]:null,photo:photo||null,clues:[1,2,3].map(i=>f.elements['clue'+i].value),answer:f.elements.answer.value};
+ };
+ f.onsubmit=async e=>{e.preventDefault();const card=await getCard();if(!card)return;const url=URL.createObjectURL(new Blob([JSON.stringify(card,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='space-detective-case.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+ $('#printWorksheet').onclick=async()=>{
+  const card=await getCard();if(!card)return;
+  $('#worksheet').innerHTML=`<h1>${T.worksheet}</h1><h2>${esc(card.title)}</h2><p>${T.author}: ${esc(card.author)} · ${T.school}: ${esc(card.school)}</p><p>${T.coords}: ${esc(card.coords?.join(', ')||'—')}</p>${photo?`<img src="${photo}" alt="${T.photo}">`:''}<ol>${card.clues.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${STEPS.map(s=>`<h3>${s}</h3><div class="writing-line"></div>`).join('')}<p>${T.reflection}</p><div class="writing-line"></div><details><summary>${T.answer}</summary>${esc(card.answer)}</details>`;
+  document.body.classList.add('printing-worksheet');window.print();
+ };
+ window.addEventListener('afterprint',()=>document.body.classList.remove('printing-worksheet'),{once:true});
+}
+
+/* ── Маршруты ── */
+let cur = null;
+function go(h) {
+  render(h);
+  try { if (location.hash.slice(1) !== h) location.hash = h; } catch (e) {}
+}
+function route() { const h = location.hash.slice(1); if (h !== cur) render(h); }
+function render(h) {
+  cur = h;
+  header();
+  const m = h.match(/^case-(\d+)$/);
+  if (m) openCase(+m[1]);
+  else if (h === 'dossier') { dossier(); window.scrollTo(0, 0); }
+  else { board(); window.scrollTo(0,0); }
+}
+$('#colorKey').addEventListener('click',showKey);
+$('#home').addEventListener('click', () => go(''));
+document.querySelectorAll('#lang button').forEach(b => b.addEventListener('click', () => { if (b.dataset.l === LANG) return; setLang(b.dataset.l); render(cur || ''); }));
+$('#agentBtn').addEventListener('click', () => go('dossier'));
+window.addEventListener('hashchange', route);
+route();
+})();
+</script>
+</body>
+</html>
